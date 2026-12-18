@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall Duels — a three-lane elemental card game</title>
+<meta name="description" content="Emberfall Duels: an original offline card game. Out-read the Warden across three lanes where Ember burns Grove, Grove drinks Tide, and Tide quenches Ember.">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="scene" aria-hidden="true">
+  <svg id="backdrop" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0b0724"/><stop offset=".45" stop-color="#1b1040"/>
+        <stop offset=".75" stop-color="#3a1650"/><stop offset="1" stop-color="#57203f"/>
+      </linearGradient>
+      <radialGradient id="moonGlow" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#ffe9b8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9b8" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="aurora" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#4fc3ff" stop-opacity="0"/><stop offset=".35" stop-color="#4fc3ff" stop-opacity=".35"/>
+        <stop offset=".65" stop-color="#7ee08a" stop-opacity=".3"/><stop offset="1" stop-color="#ff7a3c" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#sky)"/>
+    <path d="M-50 210 Q400 90 800 170 T1650 130 L1650 230 Q1200 300 800 240 T-50 300Z" fill="url(#aurora)"/>
+    <circle cx="1330" cy="140" r="150" fill="url(#moonGlow)"/>
+    <circle cx="1330" cy="140" r="52" fill="#ffedb8"/>
+    <circle cx="1312" cy="126" r="9" fill="#ecd29a"/><circle cx="1348" cy="158" r="6" fill="#ecd29a"/>
+    <g fill="#fff7dd">
+      <circle cx="120" cy="80" r="2.4"/><circle cx="300" cy="150" r="1.8"/><circle cx="520" cy="60" r="2.2"/>
+      <circle cx="700" cy="120" r="1.6"/><circle cx="900" cy="70" r="2.4"/><circle cx="1080" cy="160" r="1.7"/>
+      <circle cx="1480" cy="90" r="2.1"/><circle cx="60" cy="260" r="1.7"/><circle cx="1540" cy="300" r="1.9"/>
+      <circle cx="430" cy="230" r="1.5"/><circle cx="990" cy="250" r="1.5"/>
+    </g>
+    <path d="M0 640 L220 470 L420 600 L640 440 L880 610 L1120 460 L1360 600 L1600 480 L1600 900 L0 900Z" fill="#170d33" opacity=".85"/>
+    <path d="M0 760 L300 610 L560 730 L860 590 L1180 740 L1440 620 L1600 700 L1600 900 L0 900Z" fill="#0e0824"/>
+    <g opacity=".9">
+      <path d="M180 560 l34 -14 34 14 -10 16 -48 0Z" fill="#241254"/><rect x="204" y="512" width="8" height="34" fill="#ffd76a"/>
+      <path d="M1240 520 l40 -16 40 16 -12 18 -56 0Z" fill="#241254"/><rect x="1270" y="464" width="9" height="40" fill="#ff9a5c"/>
+      <path d="M760 400 l26 -11 26 11 -8 13 -36 0Z" fill="#2b1660"/><rect x="780" y="366" width="6" height="26" fill="#7ee08a"/>
+    </g>
+  </svg>
+  <div id="embers"></div>
+</div>
+
+<main id="table" aria-label="Emberfall Duels game table">
+  <section id="arena">
+    <div id="foe-bar" class="hero-bar"></div>
+    <div id="foe-board" class="board-row" aria-label="Warden's lanes"></div>
+    <div id="midline">
+      <div id="round-chip"></div>
+      <div id="ticker" role="status" aria-live="polite"></div>
+      <button id="end-turn" type="button">End Turn ⏎</button>
+    </div>
+    <div id="player-board" class="board-row" aria-label="Your lanes"></div>
+    <div id="player-zone">
+      <div id="player-bar" class="hero-bar"></div>
+      <div id="hand" aria-label="Your hand"></div>
+    </div>
+  </section>
+
+  <aside id="rail">
+    <div class="rail-card" id="wheel-card">
+      <h2>The Element Wheel</h2>
+      <div id="wheel"></div>
+      <p class="rail-note">Advantaged beasts deal <b>+2</b> in a clash. Star answers to no one.</p>
+    </div>
+    <div class="rail-card" id="resonance-card">
+      <h2>Resonance</h2>
+      <div id="resonance"></div>
+      <p class="rail-note">Play 2 cards of one element in a turn to ring its bell.</p>
+    </div>
+    <div class="rail-card grow">
+      <h2>Chronicle</h2>
+      <ol id="log"></ol>
+    </div>
+    <div id="rail-buttons">
+      <button id="help-btn" type="button">How to play (H)</button>
+      <button id="mute-btn" type="button">Sound: on</button>
+      <button id="restart-btn" type="button">Restart</button>
+    </div>
+  </aside>
+</main>
+
+<div id="banner" aria-hidden="true"></div>
+<div id="fx-layer" aria-hidden="true"></div>
+
+<section id="title-screen" class="overlay">
+  <div class="title-inner">
+    <div id="title-fan" aria-hidden="true"></div>
+    <p class="eyebrow">A THREE-LANE ELEMENTAL DUEL</p>
+    <h1>EMBERFALL<br><span>DUELS</span></h1>
+    <p class="tagline">Ember burns Grove. Grove drinks Tide. Tide quenches Ember.<br>
+    Out-read the Warden of the Ninth Gate — lane by lane, bell by bell.</p>
+    <div id="difficulty-row" role="radiogroup" aria-label="Difficulty"></div>
+    <div class="title-actions">
+      <button id="play-btn" type="button" class="primary">⚔&nbsp; Begin the Duel</button>
+      <button id="title-help-btn" type="button">How to play</button>
+    </div>
+    <p class="fineprint">Keyboard &amp; mouse · plays fully offline · an original game, art and names</p>
+  </div>
+</section>
+
+<section id="boon-screen" class="overlay hidden">
+  <div class="panel">
+    <p class="eyebrow">BEFORE THE FIRST BELL</p>
+    <h2>Choose your boon</h2>
+    <p class="panel-sub">One gift for the whole duel. Choose like it matters — it does.</p>
+    <div id="boon-row"></div>
+  </div>
+</section>
+
+<section id="howto" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+  <div class="panel wide">
+    <h2 id="howto-title">How to play</h2>
+    <div class="howto-grid">
+      <div><h3>1 · Spend lanterns</h3><p>Each round your energy grows by 1 (up to 9). Click a card in your hand, then click a glowing lane or target. Keys <b>1–8</b> select, <b>Enter</b> ends your turn, <b>Esc</b> cancels.</p></div>
+      <div><h3>2 · Hold three lanes</h3><p>Beasts occupy lanes. When you end your turn, each of your beasts strikes down its lane: the beast opposite, a <b>Guard</b>, or the enemy hero. Survivors strike back.</p></div>
+      <div><h3>3 · Ride the wheel</h3><p><span class="el-ember">Ember</span> burns <span class="el-grove">Grove</span>, <span class="el-grove">Grove</span> drinks <span class="el-tide">Tide</span>, <span class="el-tide">Tide</span> quenches <span class="el-ember">Ember</span>. An advantaged beast deals <b>+2 damage</b> — lane placement is a counter-pick.</p></div>
+      <div><h3>4 · Ring the bells</h3><p>Play <b>2 cards of one element</b> in a turn for Resonance: Ember scorches the hero, Tide draws, Grove heals, Star refunds energy.</p></div>
+      <div><h3>Keywords</h3><p><b>Swift</b> strikes on arrival · <b>Guard</b> must be struck first · <b>Venom</b> destroys what it wounds · <b>Shield</b> absorbs damage · <b>Thorns</b> reflects · <b>Rally</b> buffs neighbours · <b>Stun</b> skips a clash.</p></div>
+      <div><h3>Win</h3><p>Reduce the Warden to 0 life before he does the same to you. An empty deck bites back: fatigue grows every draw.</p></div>
+    </div>
+    <button id="howto-close" type="button" class="primary">Back to the duel</button>
+  </div>
+</section>
+
+<section id="end-screen" class="overlay hidden">
+  <div class="panel end-panel">
+    <p class="eyebrow" id="end-eyebrow">THE LAST BELL</p>
+    <h2 id="end-title">Victory</h2>
+    <p class="panel-sub" id="end-sub"></p>
+    <div id="end-stats"></div>
+    <div class="title-actions">
+      <button id="again-btn" type="button" class="primary">Duel again</button>
+      <button id="end-title-btn" type="button">Title screen</button>
+    </div>
+  </div>
+</section>
+
+<p id="sr-status" role="status" aria-live="polite"></p>
+
+<script src="./src/cards.js"></script>
+<script src="./src/engine.js"></script>
+<script src="./src/ai.js"></script>
+<script src="./src/audio.js"></script>
+<script src="./src/render.js"></script>
+<script src="./src/main.js"></script>
+</body>
+</html>
